@@ -1,175 +1,160 @@
 <?php
+/**
+ * Queries and output for lists of posts, sorted by event date.
+ *
+ * @package memex
+ */
 
-/*
- * memex_archive_query
- *********************
+/**
+ * Get all posts of a year, sorted by date.
  *
- * Permet de construire une archive par date, qui prend aussi bien en compte
- * les dates de publication que les dates d'événement.
+ * Considers both the publication date and the event date: posts with an event
+ * date are listed in the year of the event, all others in the year of publication.
  *
- * Cette fonction est utilisée sur:
- * - la page Agenda (cf page-templates/agenda.php)
- * - les pages archive par année (cf date.php)
- * - la navigation Previous/Next
+ * Used in date.php. The result can be displayed with memex_echo_news().
  *
- * Le résultat peut être généré avec memex_echo_news()
- *
-*/
-
-
+ * @param int|string $current_year Year, four digits.
+ * @return array[] List of items, see memex_create_news().
+ */
 function memex_archive_query( $current_year ) {
 
+	$current_year = (int) $current_year;
+	$transient    = 'memex_agenda_' . $current_year;
+
 	if ( is_user_logged_in() ) {
-		delete_transient( 'memex_agenda_' . $current_year );
+		delete_transient( $transient );
 	}
 
-	if ( false === ( $news_array = get_transient( 'memex_agenda_' . $current_year ) ) ) {
+	$news_array = get_transient( $transient );
 
-			$exclude_id = array();
+	if ( false !== $news_array ) {
+		return $news_array;
+	}
 
-			$no_date_query = new WP_Query(
+	$event_date_active = function_exists( 'mem_date_processing' );
+
+	/*
+	 * First query: posts published this year, WITHOUT event date.
+	 */
+	$args = array(
+		'posts_per_page' => -1,
+		'post_type'      => 'any',
+		'no_found_rows'  => true,
+		'year'           => $current_year,
+	);
+
+	if ( $event_date_active ) {
+		$args['meta_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+			array(
+				'key'     => '_mem_start_date',
+				'compare' => 'NOT EXISTS',
+			),
+		);
+	}
+
+	$news_array = memex_query_news( $args );
+
+	// Second query: posts WITH an event date in this year.
+	if ( $event_date_active ) {
+		$news_array = array_merge(
+			$news_array,
+			memex_query_news(
 				array(
 					'posts_per_page' => -1,
-					'post_type' => 'any',
-					'post__not_in' => $exclude_id,
-					'year' => $current_year,
-
-					'meta_query' => array(
-						array(
-							'key' => '_mem_start_date',
-							'compare' => 'NOT EXISTS',
-						),
-					),
-				)
-			);
-
-		if ( $no_date_query->have_posts() ) :
-			while ( $no_date_query->have_posts() ) :
-				$no_date_query->the_post();
-
-					  $exclude_id[] = get_the_ID();
-					  $news_array[] = memex_create_news();
-
-				endwhile;
-				endif;
-
-			// Second query: look for posts WITH Event Date = current year
-
-			$has_date_query = new WP_Query(
-				array(
-					'posts_per_page' => -1,
-					'post_type' => 'any',
-					'post__not_in' => $exclude_id,
-					'meta_query' => array(
+					'post_type'      => 'any',
+					'no_found_rows'  => true,
+					'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 						'relation' => 'AND',
 						array(
-							'key' => '_mem_start_date',
-							'value' => $current_year,
+							'key'     => '_mem_start_date',
+							'value'   => (string) $current_year,
 							'compare' => '>=',
 						),
 						array(
-							'key' => '_mem_start_date',
-							'value' => $current_year . '-12-32',
+							'key'     => '_mem_start_date',
+							'value'   => $current_year . '-12-32',
 							'compare' => '<=',
 						),
 					),
 				)
-			);
-
-		if ( $has_date_query->have_posts() ) :
-			while ( $has_date_query->have_posts() ) :
-				$has_date_query->the_post();
-
-						   $exclude_id[] = get_the_ID();
-
-						   $news_array[] = memex_create_news();
-
-			 endwhile;
-					endif;
-
-				// END of second query
-
-				// SORT everything (by "start-date-iso")
-		if ( ! empty( $news_array ) ) {
-			usort( $news_array, 'memex_news_array_sort' );
-		}
-
-				set_transient( 'memex_agenda_' . $current_year, $news_array, 6 * HOUR_IN_SECONDS );
-				// * HOUR_IN_SECONDS
-
-	} // end of get_transient test
-
-			// return the result
-
-			return $news_array;
-}
-
-
-/*
- * memex_cat_query
- *********************
- *
- * Permet de construire une archive par catégorie.
- * La catégorie est sélectionné via un champ ACF.
- *
- * Le résultat sera généré avec memex_echo_news()
- *
-*/
-
-function memex_cat_query( $category_id ) {
-
-	if ( is_user_logged_in() ) {
-
-		delete_transient( 'memex_cat_' . $category_id );
-
+			)
+		);
 	}
 
-	if ( false === ( $news_array = get_transient( 'memex_cat_' . $category_id ) ) ) {
+	usort( $news_array, 'memex_news_array_sort' );
 
-			$exclude_id = array();
-			$news_array = array();
+	set_transient( $transient, $news_array, 6 * HOUR_IN_SECONDS );
 
-			$no_date_query = new WP_Query(
-				array(
-					'posts_per_page' => -1,
-					'post__not_in' => $exclude_id,
-					'cat' => $category_id,
-				)
-			);
-
-		if ( $no_date_query->have_posts() ) :
-			while ( $no_date_query->have_posts() ) :
-				$no_date_query->the_post();
-
-					  $exclude_id[] = get_the_ID();
-					  $news_array[] = memex_create_news();
-
-				endwhile;
-				endif;
-
-				// SORT everything (by "start-date-iso")
-		if ( ! empty( $news_array ) ) {
-			usort( $news_array, 'memex_news_array_sort' );
-		}
-
-				 set_transient( 'memex_cat_' . $category_id, $news_array, 6 * HOUR_IN_SECONDS );
-				// * HOUR_IN_SECONDS
-
-	} // end of get_transient test
-
-			// return the result
-
-			return $news_array;
+	return $news_array;
 }
 
 /**
- * Helper function to sort items by "start-date-iso"
+ * Get all posts of a category, sorted by date.
+ *
+ * The result can be displayed with memex_echo_news().
+ *
+ * @param int $category_id Category ID.
+ * @return array[] List of items, see memex_create_news().
  */
-function memex_news_array_sort( $a, $b ) {
-	return $a['start-date-iso'] > $b['start-date-iso'];
+function memex_cat_query( $category_id ) {
+
+	$transient = 'memex_cat_' . $category_id;
+
+	if ( is_user_logged_in() ) {
+		delete_transient( $transient );
+	}
+
+	$news_array = get_transient( $transient );
+
+	if ( false === $news_array ) {
+
+		$news_array = memex_query_news(
+			array(
+				'posts_per_page' => -1,
+				'no_found_rows'  => true,
+				'cat'            => $category_id,
+			)
+		);
+
+		usort( $news_array, 'memex_news_array_sort' );
+
+		set_transient( $transient, $news_array, 6 * HOUR_IN_SECONDS );
+	}
+
+	return $news_array;
 }
 
+/**
+ * Run a query and turn each post into an item.
+ *
+ * @param array $args WP_Query arguments.
+ * @return array[] List of items, see memex_create_news().
+ */
+function memex_query_news( $args ) {
 
+	$news_array = array();
+	$query      = new WP_Query( $args );
+
+	while ( $query->have_posts() ) {
+		$query->the_post();
+		$news_array[] = memex_create_news();
+	}
+
+	wp_reset_postdata();
+
+	return $news_array;
+}
+
+/**
+ * Helper function to sort items by "start-date-iso".
+ *
+ * @param array $a First item.
+ * @param array $b Second item.
+ * @return int
+ */
+function memex_news_array_sort( $a, $b ) {
+	return strcmp( $a['start-date-iso'], $b['start-date-iso'] );
+}
 
 /**
  * Create an array of information about the current post.

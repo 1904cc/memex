@@ -1,7 +1,9 @@
 <?php
 /**
- * The template for displaying archive pages
- * Example: archive by category, by date...
+ * The template for displaying date archives
+ *
+ * Yearly archives also include posts whose event date is in that year,
+ * see memex_archive_query(). Monthly and daily archives use the main query.
  *
  * @link https://developer.wordpress.org/themes/basics/template-hierarchy/
  *
@@ -10,64 +12,52 @@
 
 memex_set_backlink();
 
+$memex_news_array = array();
+
+if ( is_year() ) {
+	$memex_date_title = get_the_date( 'Y' );
+	$memex_news_array = memex_archive_query( $memex_date_title );
+} else {
+	$memex_date_title = is_month() ? get_the_date( 'F Y' ) : get_the_date();
+
+	while ( have_posts() ) {
+		the_post();
+		$memex_news_array[] = memex_create_news();
+	}
+}
+
 get_header(); ?>
 
 	<div id="primary" class="content-area content-list list-view">
 		<main id="main" class="site-main">
 
-			<?php
+			<?php if ( $memex_news_array ) : ?>
 
-			$current_year = get_the_time( 'Y' );
+				<header class="page-header">
+					<h1 class="page-title year-title"><?php echo esc_html( $memex_date_title ); ?></h1>
+				</header><!-- .page-header -->
 
-			if ( have_posts() ) :
-				?>
-		
-					<header class="page-header">
-						<?php
-
-							echo '<h1 class="page-title year-title">' . $current_year . '</h1>';
-
-						?>
-					</header><!-- .page-header -->
-					
+				<div id="grid" class="grid">
 					<?php
-					/* Start the Loop */
-					while ( have_posts() ) :
-						the_post();
+					foreach ( $memex_news_array as $memex_item ) {
+						memex_echo_news( $memex_item, 'archive' );
+					}
+					?>
+				</div><!-- #grid -->
 
-					endwhile;
-
-				else :
-
-					get_template_part( 'template-parts/content', 'none' );
-
+				<?php
+				// The yearly archive lists everything on one page.
+				if ( ! is_year() ) :
+					the_posts_navigation();
 				endif;
 
-				if ( is_year() ) {
+			else :
 
-					// perform several queries based on current year.
+				get_template_part( 'template-parts/content', 'none' );
 
-					$news_array = memex_archive_query( $current_year );
+			endif;
+			?>
 
-				}
-
-				// Generate Output
-				if ( $news_array ) {
-
-					echo '<div id="grid" class="grid">';
-
-					foreach ( $news_array as $key => $item ) {
-
-							echo memex_echo_news( $item, 'archive' );
-
-					}
-
-					echo '</div><!-- #grid -->';
-
-				}
-
-				?>
-		
 		</main><!-- #main -->
 	</div><!-- #primary -->
 
