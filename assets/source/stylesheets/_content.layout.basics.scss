@@ -123,6 +123,13 @@
 	margin-left: 1em;
 }
 
+/* The padding keeps the first line level with the close icon: (1.5 - 1.15) / 2 */
+
+.single .entry-title {
+	line-height: 1.15;
+	padding-top: 0.175em;
+}
+
 .date {
 	margin-bottom: 1em;
 }
