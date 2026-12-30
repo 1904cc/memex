@@ -5,11 +5,14 @@ GitHub Theme URI: https://github.com/1904cc/memex
 Author: 1904 Carbon Copy
 Author URI: https://github.com/1904cc/
 Description: A WordPress theme for knowledge management.
-Version: 1.0.4+build20250525
+Version: 1.1.0
+Requires at least: 6.6
+Tested up to: 7.2
+Requires PHP: 7.4
 License: GNU General Public License v2 or later
-License URI: LICENSE
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: memex
-Tags: custom-background, custom-logo, custom-menu, featured-images, threaded-comments, translation-ready
+Tags: custom-background, custom-logo, custom-menu, editor-style, featured-images, threaded-comments, translation-ready
 
 This theme, like WordPress, is licensed under the GPL.
 Use it to make something cool, have fun, and share what you've learned with others.
