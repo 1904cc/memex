@@ -28,19 +28,19 @@ if ( post_password_required() ) {
 		?>
 		<h2 class="comments-title">
 			<?php
-			$comment_count = get_comments_number();
-			if ( 1 === $comment_count ) {
+			$memex_comment_count = (int) get_comments_number();
+			if ( 1 === $memex_comment_count ) {
 				printf(
 					/* translators: 1: title. */
-					esc_html_e( 'One thought on &ldquo;%1$s&rdquo;', 'memex' ),
-					'<span>' . get_the_title() . '</span>'
+					esc_html__( 'One thought on &ldquo;%1$s&rdquo;', 'memex' ),
+					'<span>' . wp_kses_post( get_the_title() ) . '</span>'
 				);
 			} else {
-				printf( // WPCS: XSS OK.
+				printf(
 					/* translators: 1: comment count number, 2: title. */
-					esc_html( _nx( '%1$s thought on &ldquo;%2$s&rdquo;', '%1$s thoughts on &ldquo;%2$s&rdquo;', $comment_count, 'comments title', 'memex' ) ),
-					number_format_i18n( $comment_count ),
-					'<span>' . get_the_title() . '</span>'
+					esc_html( _nx( '%1$s thought on &ldquo;%2$s&rdquo;', '%1$s thoughts on &ldquo;%2$s&rdquo;', $memex_comment_count, 'comments title', 'memex' ) ),
+					esc_html( number_format_i18n( $memex_comment_count ) ),
+					'<span>' . wp_kses_post( get_the_title() ) . '</span>'
 				);
 			}
 			?>
