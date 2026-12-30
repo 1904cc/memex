@@ -6,7 +6,7 @@ Tags: custom-background, custom-logo, custom-menu, editor-style, featured-images
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,12 @@ memex displays the event dates of the Minimalistic Event Manager plugin, and sor
 memex includes support for Infinite Scroll in Jetpack.
 
 == Changelog ==
+
+= 1.1.3 =
+* Posts with several categories: show one list of related posts instead of one per category.
+* Translate the "Category" and "Tag" labels.
+* Restyle the search form.
+* Reduce the line height of long post titles.
 
 = 1.1.2 =
 * Restyle the links to older and newer posts.
