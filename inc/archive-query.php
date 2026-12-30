@@ -27,7 +27,7 @@ function memex_archive_query( $current_year ) {
 
 	$news_array = get_transient( $transient );
 
-	if ( false !== $news_array ) {
+	if ( $news_array ) {
 		return $news_array;
 	}
 
@@ -86,7 +86,10 @@ function memex_archive_query( $current_year ) {
 
 	usort( $news_array, 'memex_news_array_sort' );
 
-	set_transient( $transient, $news_array, 6 * HOUR_IN_SECONDS );
+	// Do not cache empty years: the first event added to a year must be visible at once.
+	if ( $news_array ) {
+		set_transient( $transient, $news_array, 6 * HOUR_IN_SECONDS );
+	}
 
 	return $news_array;
 }
@@ -160,8 +163,65 @@ function memex_query_news( $args ) {
 
 	wp_reset_postdata();
 
+	// If the main query is empty, wp_reset_postdata() leaves the last post of this query in place.
+	if ( empty( $GLOBALS['wp_query']->post ) ) {
+		$GLOBALS['post'] = null; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	}
+
 	return $news_array;
 }
+
+/**
+ * Get the year of the current yearly archive.
+ *
+ * Relies on the request, as get_the_date() needs a published post in that year.
+ *
+ * @param WP_Query|null $query Optional. Defaults to the main query.
+ * @return int
+ */
+function memex_get_archive_year( $query = null ) {
+
+	$query = $query ? $query : $GLOBALS['wp_query'];
+	$year  = (int) $query->get( 'year' );
+
+	// Alternative form of the request: ?m=1984.
+	return $year ? $year : (int) substr( (string) $query->get( 'm' ), 0, 4 );
+}
+
+/**
+ * Display yearly archives that only contain events.
+ *
+ * By default, WordPress returns a 404 error if no post was published that year.
+ *
+ * @param bool     $preempt Whether to skip the default 404 handling.
+ * @param WP_Query $query   The main query.
+ * @return bool
+ */
+function memex_allow_event_year( $preempt, $query ) {
+
+	if ( $preempt || $query->posts || ! $query->is_year() || $query->is_paged() || $query->is_feed() ) {
+		return $preempt;
+	}
+
+	return (bool) memex_archive_query( memex_get_archive_year( $query ) );
+}
+add_filter( 'pre_handle_404', 'memex_allow_event_year', 10, 2 );
+
+/**
+ * Set the document title of yearly archives, even if no post was published that year.
+ *
+ * @param array $title Parts of the document title.
+ * @return array
+ */
+function memex_event_year_title( $title ) {
+
+	if ( is_year() && ! have_posts() ) {
+		$title['title'] = (string) memex_get_archive_year();
+	}
+
+	return $title;
+}
+add_filter( 'document_title_parts', 'memex_event_year_title' );
 
 /**
  * Helper function to sort items by "start-date-iso".

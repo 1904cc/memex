@@ -35,6 +35,7 @@ memex includes support for Infinite Scroll in Jetpack.
 = 1.1.0 =
 * Fix PHP warnings when the Minimalistic Event Manager plugin is not active.
 * Fix monthly and daily archives, which listed no posts.
+* Fix 404 error on yearly archives that only contain events.
 * Fix sorting of yearly archives, and broken year links for events spanning several years.
 * Fix title of posts with exactly one comment.
 * Security: escape output, validate the backlink cookie, keep private posts out of cached yearly archives.

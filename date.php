@@ -15,7 +15,7 @@ memex_set_backlink();
 $memex_news_array = array();
 
 if ( is_year() ) {
-	$memex_date_title = get_the_date( 'Y' );
+	$memex_date_title = memex_get_archive_year();
 	$memex_news_array = memex_archive_query( $memex_date_title );
 } else {
 	$memex_date_title = is_month() ? get_the_date( 'F Y' ) : get_the_date();
