@@ -1,22 +1,19 @@
 <?php
-
-/*
- * memex_pre_get
- *********************
+/**
+ * Optional query changes. This file is not loaded by default.
  *
-*/
+ * @package memex
+ */
 
-
-/*
- Archives: Alphabetical Order
- ******************************
-*/
-
+/**
+ * Sort category archives in alphabetical order.
+ *
+ * @param WP_Query $query The query, passed by reference.
+ */
 function memex_category_order( $query ) {
-	if ( $query->is_category() && ! is_admin() ) {
+	if ( $query->is_main_query() && $query->is_category() && ! is_admin() ) {
 		$query->set( 'orderby', 'name' );
-		return $query;
+		$query->set( 'order', 'ASC' );
 	}
 }
-
-add_filter( 'pre_get_posts', 'memex_category_order' );
+add_action( 'pre_get_posts', 'memex_category_order' );
