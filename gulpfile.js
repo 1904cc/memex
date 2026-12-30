@@ -1,25 +1,20 @@
-var gulp = require('gulp'),
-    sass = require('gulp-sass')(require('sass')),
-    sourcemaps = require('gulp-sourcemaps'),
-    autoprefixer = require('gulp-autoprefixer'),
-    cssnano = require('gulp-cssnano');
+const gulp = require('gulp');
+const sass = require('gulp-sass')(require('sass'));
+const autoprefixer = require('gulp-autoprefixer');
 
-gulp.task('stylesheets', function(done) {
-  gulp.src('assets/source/stylesheets/*.scss')
-    .pipe(sourcemaps.init())
-    .pipe(sass().on('error', sass.logError))
-    .pipe(autoprefixer({ overrideBrowserslist: ['last 2 versions'] }))
-    .pipe(sourcemaps.write())
-    .pipe(cssnano())
+const source = 'assets/source/stylesheets/*.scss';
+
+function stylesheets() {
+  return gulp.src(source)
+    .pipe(sass({ style: 'compressed' }).on('error', sass.logError))
+    .pipe(autoprefixer({ overrideBrowserslist: ['defaults'] }))
     .pipe(gulp.dest('assets/build/stylesheets'));
-  done();
-});
+}
 
-gulp.task('build', gulp.series('stylesheets', function(done) {
-  done();
-}));
+function watch() {
+  gulp.watch(source, stylesheets);
+}
 
-gulp.task('default', gulp.series('stylesheets', function(done) {
-  gulp.watch('assets/source/stylesheets/*.scss', gulp.series('stylesheets'));
-  done();
-}));
+exports.stylesheets = stylesheets;
+exports.build = stylesheets;
+exports.default = gulp.series(stylesheets, watch);

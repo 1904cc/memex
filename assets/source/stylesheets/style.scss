@@ -15,34 +15,20 @@
 /* =Include
 ===================================================== */
 
-/*
---------------------------------------------------------------
-  Configuration Variables
-----------------------------------------------------------------
-*/
-
-@import "config.variables";
-
-/*
---------------------------------------------------------------
-  Tools
-----------------------------------------------------------------
-*/
-
-@import "tools.mixins";
-@import "tools.media-queries";
+// Configuration variables are loaded by the partials that need them:
+// @use "config.variables" as *;
 
 /*--------------------------------------------------------------
 # Base Styles
 --------------------------------------------------------------*/
 
-@import "base.normalize";
+@use "base.normalize" as *;
 
-@import "base.typography";
-@import "base.elements";
-@import "base.forms";
+@use "base.typography" as *;
+@use "base.elements" as *;
+@use "base.forms" as *;
 
-@import "base.extras";
+@use "base.extras" as *;
 
 // # Accessibility
 // # Alignments
@@ -53,18 +39,18 @@
 # Content
 --------------------------------------------------------------*/
 
-@import "content.navigation";
-@import "content.layout.basics";
-@import "content.layout.postgrid";
+@use "content.navigation" as *;
+@use "content.layout.basics" as *;
+@use "content.layout.postgrid" as *;
 
 //   ## Details
-@import "content.posts";
-@import "content.lists";
+@use "content.posts" as *;
+@use "content.lists" as *;
 
 //   ## Posts and pages
 //   ## Comments
 
-@import "content.media";
+@use "content.media" as *;
 
 // # Media
 //   ## Captions
@@ -76,7 +62,7 @@
 
 // # Infinite scroll
 
-@import "modules.infinite-scroll";
+@use "modules.infinite-scroll" as *;
 
 
 /* --------------------------------------------------------------*/

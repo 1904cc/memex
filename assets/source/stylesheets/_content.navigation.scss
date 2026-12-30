@@ -1,3 +1,5 @@
+@use "config.variables" as *;
+
 /*--------------------------------------------------------------
 # Navigation
 --------------------------------------------------------------*/
@@ -81,7 +83,7 @@
 
 .main-navigation li:nth-of-type(2n+1) a {
 	color: #000;
-}s
+}
 
 /*.main-navigation li:nth-of-type(5n+2) {
   background: #63dbaf;
