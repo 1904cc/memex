@@ -8,12 +8,7 @@
  * @package memex
  */
 
-setcookie(
-	'memexbacklink',
-	$_SERVER['REQUEST_URI'],
-	time() + ( 86400 ),
-	'/'
-);
+memex_set_backlink();
 
 get_header(); ?>
 

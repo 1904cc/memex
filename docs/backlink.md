@@ -18,18 +18,14 @@ In the base Memex theme, the cookie is set when visiting a Category archive or D
 
 A child theme can set the cookie in specific page templates (e.g. some sort of "overview page" or "index page").
 
-The template can include this piece of code in the header: 
+The template can call this function, before `get_header()`:
 
 ```php
 
-setcookie(
-	"memexbacklink", 
-	$_SERVER['REQUEST_URI'], 
-	time() + (86400), "/"); 
+memex_set_backlink();
 
 ```
 
-This code will store the cookie for 24 hours.
+This will store the URL of the current page in the cookie, for 24 hours. Only URLs of the same site are accepted as backlink.
 
 It will be overridden if another "overview page" sets the same cookie.
-

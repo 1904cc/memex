@@ -128,41 +128,59 @@ function memex_date( $id, $open = '', $close = '', $link = false ) {
 	return wp_kses_post( $open . $date . $close );
 }
 
-function memex_contextual_backlink() {
+/**
+ * Remember the current page as target of the contextual backlink, for 24 hours.
+ *
+ * Must be called before any output, i.e. before get_header().
+ * See docs/backlink.md.
+ */
+function memex_set_backlink() {
 
-	// Retrieve COOKIE to check if a backlink is defined.
-
-	// Else: default backlink:
-
-	if ( ! isset( $_COOKIE['memexbacklink'] ) ) {
-
-		$link = esc_url( home_url( '/' ) );
-
-	} else {
-
-		// echo "The cookie is set.";
-
-		$link = $_COOKIE['memexbacklink'];
-
+	if ( headers_sent() || empty( $_SERVER['REQUEST_URI'] ) ) {
+		return;
 	}
 
-	return $link;
+	setcookie(
+		'memexbacklink',
+		esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ),
+		array(
+			'expires'  => time() + DAY_IN_SECONDS,
+			'path'     => '/',
+			'secure'   => is_ssl(),
+			'httponly' => true,
+			'samesite' => 'Lax',
+		)
+	);
 }
 
+/**
+ * Get the URL of the contextual backlink.
+ *
+ * @return string Escaped URL: the page stored in the cookie, or the front page.
+ */
+function memex_contextual_backlink() {
+
+	$home = home_url( '/' );
+
+	if ( empty( $_COOKIE['memexbacklink'] ) ) {
+		return esc_url( $home );
+	}
+
+	// Cookies can be tampered with: only accept URLs of this site.
+	$link = wp_validate_redirect( esc_url_raw( wp_unslash( $_COOKIE['memexbacklink'] ) ), $home );
+
+	return esc_url( $link ? $link : $home );
+}
+
+/**
+ * Print the contextual backlink, in the shape of a close button.
+ */
 function memex_show_backlink() {
-
-	$memex_contextual_backlink = memex_contextual_backlink();
-
 	?>
-	<nav class="site-title site-title-link h1"><a href="<?php echo $memex_contextual_backlink; ?>" rel="home"><svg width="32px" height="32px" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-		<title>Close</title>
-		<desc>Close icon.</desc>
-		<defs></defs>
-		<g id="close" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd" stroke-linecap="square">
-			<g id="Group" transform="translate(6.000000, 6.000000)" stroke="#000000" stroke-width="2">
-				<path d="M0.5,0.5 L19.0607112,19.0607112" id="Line"></path>
-				<path d="M0,19.5607112 L18.5607112,1" id="Line-Copy"></path>
-			</g>
+	<nav class="site-title site-title-link h1" aria-label="<?php esc_attr_e( 'Back', 'memex' ); ?>"><a href="<?php echo esc_url( memex_contextual_backlink() ); ?>" aria-label="<?php esc_attr_e( 'Close', 'memex' ); ?>"><svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+		<g transform="translate(6 6)" fill="none" stroke="#000" stroke-width="2" stroke-linecap="square">
+			<path d="M0.5,0.5 L19.0607112,19.0607112"></path>
+			<path d="M0,19.5607112 L18.5607112,1"></path>
 		</g>
 	</svg></a></nav>
 	<?php
