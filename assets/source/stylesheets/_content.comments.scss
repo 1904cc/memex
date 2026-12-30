@@ -1,0 +1,250 @@
+@use "config.variables" as *;
+
+/*--------------------------------------------------------------
+# Comments
+--------------------------------------------------------------*/
+
+.comments-area {
+  margin-top: 3em;
+  max-width: 40em;
+}
+
+/*
+On posts, align comments with the content column.
+See the grid in _content.layout.postgrid.scss: 3em 1fr 2fr
+*/
+
+@media screen and (min-width: $small-value) {
+  .single .comments-area {
+    margin-left: calc(3em + (100% - 3em) / 3);
+    max-width: min(40em, (100% - 3em) * 2 / 3 - 2em);
+  }
+}
+
+.comments-title,
+.comment-reply-title {
+  font-size: 1.5em;
+  line-height: 1.2;
+  margin: 0 0 1em;
+}
+
+/*--------------------------------------------------------------
+## List of comments
+--------------------------------------------------------------*/
+
+.comment-list,
+.comment-list .children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.comment-list {
+  margin-bottom: 3em;
+}
+
+/* Replies */
+
+.comment-list .children {
+  margin-left: 1em;
+}
+
+@media screen and (min-width: $medium-value) {
+  .comment-list .children {
+    margin-left: 2em;
+  }
+}
+
+/*
+Boxes in the style of the post grid, see _content.lists.scss:
+no gaps, alternating white and light grey.
+WordPress adds the classes "even" and "odd" in the order of display.
+*/
+
+.comment-body {
+  background-color: #fff;
+  border-left: 4px solid transparent;
+  overflow-wrap: break-word;
+  padding: 1.5em;
+}
+
+.comment-list .odd > .comment-body {
+  background-color: $color__grey;
+}
+
+@media screen and (min-width: $small-value) {
+  .comment-body {
+    padding: 2.5em 2em;
+  }
+}
+
+.comment-list .children .comment-body {
+  border-left-color: $color__primary;
+}
+
+/* Comments by the author of the post */
+
+.comment-list .bypostauthor > .comment-body {
+  border-left-color: $color__contrast;
+}
+
+/* Author and date */
+
+.comment-author {
+  font-family: 'PropCourierSans', sans-serif;
+  font-size: 1.125em;
+  line-height: 1.2;
+}
+
+.comment-author a {
+  text-decoration: none;
+}
+
+.comment-author a:hover,
+.comment-author a:focus {
+  text-decoration: underline;
+}
+
+.comment-author .avatar {
+  float: left;
+  margin-right: 0.75em;
+}
+
+/* Keep long names and the date next to the avatar. */
+
+.comment-meta:has(.avatar) {
+  min-height: 32px;
+  padding-left: calc(32px + 0.75em);
+  position: relative;
+}
+
+.comment-meta:has(.avatar) .avatar {
+  float: none;
+  left: 0;
+  margin: 0;
+  position: absolute;
+  top: 0.25em;
+}
+
+.comment-author .says {
+  display: none;
+}
+
+.comment-metadata {
+  font-size: 0.875em;
+}
+
+.comment-metadata a {
+  color: $color__text-main;
+  text-decoration: none;
+}
+
+.comment-metadata a:hover,
+.comment-metadata a:focus {
+  text-decoration: underline;
+}
+
+.comment-metadata .edit-link {
+  margin-left: 1em;
+}
+
+.comment-awaiting-moderation {
+  display: block;
+  font-size: 0.875em;
+  margin-top: 1em;
+}
+
+/* Text */
+
+.comment-content {
+  clear: both;
+  padding-top: 1em;
+}
+
+.comment-content > :first-child {
+  margin-top: 0;
+}
+
+.comment-content > :last-child {
+  margin-bottom: 0;
+}
+
+.comment-content blockquote {
+  border-left: 3px solid $color__background-hr;
+  margin-left: 0;
+  padding-left: 1em;
+}
+
+.comment-body .reply {
+  font-size: 0.875em;
+  margin-top: 1em;
+}
+
+.no-comments {
+  font-style: italic;
+}
+
+/*--------------------------------------------------------------
+## Comment form
+--------------------------------------------------------------*/
+
+/* When replying, WordPress moves the form below the comment. */
+
+.comment-list .comment-respond {
+  margin: 1.5em 0 2em;
+}
+
+.comment-reply-title small {
+  font-size: 0.875rem;
+  font-weight: normal;
+  margin-left: 0.5em;
+}
+
+.comment-form p {
+  margin: 0 0 1em;
+}
+
+.comment-form label {
+  display: block;
+  margin-bottom: 0.25em;
+}
+
+.comment-form input[type="text"],
+.comment-form input[type="email"],
+.comment-form input[type="url"],
+.comment-form textarea {
+  color: $color__text-main;
+  display: block;
+  padding: 0.5em;
+  width: 100%;
+}
+
+.comment-form textarea {
+  resize: vertical;
+}
+
+.comment-form .comment-form-cookies-consent {
+  align-items: baseline;
+  display: flex;
+  gap: 0.5em;
+}
+
+.comment-form .comment-form-cookies-consent label {
+  margin: 0;
+}
+
+.comment-form input[type="submit"] {
+  background: $color__primary;
+  border-color: $color__primary;
+  color: #fff;
+  font-family: 'PropCourierSans', sans-serif; /* Same as headings. */
+  font-size: 1rem;
+  font-weight: bold;
+  padding: 0.75em 1.25em;
+}
+
+.comment-form input[type="submit"]:hover,
+.comment-form input[type="submit"]:focus {
+  background: $color__link-hover;
+  border-color: $color__link-hover;
+}

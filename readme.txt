@@ -6,7 +6,7 @@ Tags: custom-background, custom-logo, custom-menu, editor-style, featured-images
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GNU General Public License v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -31,6 +31,9 @@ memex displays the event dates of the Minimalistic Event Manager plugin, and sor
 memex includes support for Infinite Scroll in Jetpack.
 
 == Changelog ==
+
+= 1.1.1 =
+* Add styles for comments and the comment form.
 
 = 1.1.0 =
 * Fix PHP warnings when the Minimalistic Event Manager plugin is not active.
