@@ -146,24 +146,54 @@
 
 }
 
-.site-main .comment-navigation, 
-.site-main .posts-navigation, 
+/*--------------------------------------------------------------
+# Pagination
+Links to older and newer posts or comments
+--------------------------------------------------------------*/
+
+.site-main .comment-navigation,
+.site-main .posts-navigation,
 .site-main .post-navigation {
-  overflow: hidden;
-  padding-top: 2em;
+  padding: 2em 0;
 }
 
-.comment-navigation .nav-previous,
-.posts-navigation .nav-previous,
-.post-navigation .nav-previous {
-  float: left;
+.navigation .nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
 }
 
-.comment-navigation .nav-next,
-.posts-navigation .nav-next,
-.post-navigation .nav-next {
-  float: left;
-  clear: left;
+.navigation .nav-links a {
+  background: $color__primary;
+  color: #fff;
+  display: block;
+  line-height: 1.2;
+  padding: 1em 1.5em;
+  text-decoration: none;
+}
+
+.navigation .nav-links a:hover,
+.navigation .nav-links a:focus {
+  background: $color__link-hover;
+}
+
+/* The second value hides the arrow from screen readers, where supported. */
+
+.navigation .nav-previous a::before {
+  content: "\2190\00a0";
+  content: "\2190\00a0" / "";
+}
+
+.navigation .nav-next a::after {
+  content: "\00a0\2192";
+  content: "\00a0\2192" / "";
+}
+
+@media screen and (min-width: $small-value) {
+  .navigation .nav-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 }
 
 /*--------------------------------------------------------------
