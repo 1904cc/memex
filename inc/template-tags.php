@@ -41,62 +41,93 @@ if ( ! function_exists( 'memex_posted_on' ) ) :
 	}
 endif;
 
+if ( ! function_exists( 'memex_related_posts' ) ) :
+	/**
+	 * Returns random posts from the given categories, without the current post.
+	 *
+	 * With several categories, posts that share all of them come first.
+	 *
+	 * @param int[] $category_ids Category IDs.
+	 * @param int   $number       Maximum number of posts.
+	 * @return WP_Post[] Related posts.
+	 */
+	function memex_related_posts( $category_ids, $number = 4 ) {
+		$args = array(
+			'numberposts' => $number,
+			'exclude'     => array( get_the_ID() ),
+			'orderby'     => 'rand',
+		);
+
+		$related = array();
+
+		if ( count( $category_ids ) > 1 ) {
+			$related = get_posts( array_merge( $args, array( 'category__and' => $category_ids ) ) );
+		}
+
+		$missing = $number - count( $related );
+
+		if ( $missing > 0 ) {
+			$args['numberposts'] = $missing;
+			$args['exclude']     = array_merge( $args['exclude'], wp_list_pluck( $related, 'ID' ) );
+			$args['category']    = implode( ',', $category_ids );
+
+			$related = array_merge( $related, get_posts( $args ) );
+		}
+
+		return $related;
+	}
+endif;
+
 if ( ! function_exists( 'memex_entry_footer' ) ) :
 	/**
 	 * Prints HTML with meta information for the categories, tags and comments.
 	 */
 	function memex_entry_footer() {
 
-		// Note: "Category" and "Tag" deliberately use the translations of WordPress itself.
+		// Note: the labels "Category" and "Tag" come from WordPress itself, with its translations.
 
-		$terms = get_the_terms( get_the_ID(), 'category' );
+		/* translators: used between list items, there is a space after the comma */
+		$separator = esc_html_x( ', ', 'list item separator', 'memex' );
 
-		if ( $terms && ! is_wp_error( $terms ) ) {
+		$categories = get_the_terms( get_the_ID(), 'category' );
 
-			foreach ( $terms as $term ) {
+		if ( $categories && ! is_wp_error( $categories ) ) {
+			$labels = get_taxonomy_labels( get_taxonomy( 'category' ) );
+			$links  = array();
 
-				printf(
-					'<h3>%1$s: <a href="%2$s">%3$s</a></h3>',
-					esc_html__( 'Category' ), // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
-					esc_url( get_term_link( $term ) ),
-					esc_html( $term->name )
-				);
+			foreach ( $categories as $category ) {
+				$links[] = '<a href="' . esc_url( get_term_link( $category ) ) . '">' . esc_html( $category->name ) . '</a>';
+			}
 
-				// Other items in this category, excluding the current post.
-				$categories_query = new WP_Query(
-					array(
-						'posts_per_page'      => 4,
-						'cat'                 => $term->term_id,
-						'post__not_in'        => array( get_the_ID() ),
-						'orderby'             => 'rand',
-						'ignore_sticky_posts' => true,
-						'no_found_rows'       => true,
-					)
-				);
+			printf(
+				'<h3 class="cat-links">%1$s: %2$s</h3>',
+				esc_html( count( $categories ) > 1 ? $labels->name : $labels->singular_name ),
+				implode( $separator, $links ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+			);
 
-				if ( $categories_query->have_posts() ) {
-					echo '<ul class="footer-list">';
+			// One list of related posts, however many categories there are.
+			$related = memex_related_posts( wp_list_pluck( $categories, 'term_id' ), count( $categories ) > 1 ? 5 : 4 );
 
-					while ( $categories_query->have_posts() ) {
-						$categories_query->the_post();
-						echo '<li><a href="' . esc_url( get_permalink() ) . '">' . wp_kses_post( get_the_title() ) . '</a></li>';
-					}
+			if ( $related ) {
+				echo '<ul class="footer-list">';
 
-					echo '</ul>';
+				foreach ( $related as $related_post ) {
+					echo '<li><a href="' . esc_url( get_permalink( $related_post ) ) . '">' . wp_kses_post( get_the_title( $related_post ) ) . '</a></li>';
 				}
 
-				wp_reset_postdata();
+				echo '</ul>';
 			}
 		}
 
-		/* translators: used between list items, there is a space after the comma */
-		$tags_list = get_the_tag_list( '', esc_html_x( ', ', 'list item separator', 'memex' ) );
+		$tags = get_the_terms( get_the_ID(), 'post_tag' );
 
-		if ( $tags_list && ! is_wp_error( $tags_list ) ) {
-			echo '<span class="tags-links">';
-			echo esc_html__( 'Tag' ) . ': '; // phpcs:ignore WordPress.WP.I18n.MissingArgDomain
-			echo wp_kses_post( $tags_list );
-			echo '</span>';
+		if ( $tags && ! is_wp_error( $tags ) ) {
+			$labels = get_taxonomy_labels( get_taxonomy( 'post_tag' ) );
+
+			echo '<div class="tags-links">';
+			echo '<span class="tags-label">' . esc_html( count( $tags ) > 1 ? $labels->name : $labels->singular_name ) . ':</span> ';
+			echo wp_kses_post( get_the_tag_list( '', $separator ) );
+			echo '</div>';
 		}
 
 		if ( ! is_single() && ! post_password_required() && ( comments_open() || get_comments_number() ) ) {
