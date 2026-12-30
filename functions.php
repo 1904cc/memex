@@ -1,6 +1,6 @@
 <?php
 /**
- * memex functions and definitions
+ * Memex functions and definitions
  *
  * @link https://developer.wordpress.org/themes/basics/theme-functions/
  *
@@ -61,6 +61,22 @@ if ( ! function_exists( 'memex_setup' ) ) :
 				'comment-list',
 				'gallery',
 				'caption',
+				'style',
+				'script',
+				'navigation-widgets',
+			)
+		);
+
+		// Scale embedded videos and other embeds with the content width.
+		add_theme_support( 'responsive-embeds' );
+
+		// Use the theme's fonts and colors in the block editor.
+		add_theme_support( 'editor-styles' );
+		add_editor_style(
+			array(
+				'fonts/aileron/webfont.css',
+				'fonts/prop-courier-sans/webfont.css',
+				'assets/build/stylesheets/editor.css',
 			)
 		);
 
@@ -82,7 +98,7 @@ if ( ! function_exists( 'memex_setup' ) ) :
 		/**
 		 * Add support for core custom logo.
 		 *
-		 * @link https://codex.wordpress.org/Theme_Logo
+		 * @link https://developer.wordpress.org/themes/functionality/custom-logo/
 		 */
 		add_theme_support(
 			'custom-logo',

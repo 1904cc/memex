@@ -15,18 +15,19 @@
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<link rel="profile" href="http://gmpg.org/xfn/11">
+	<link rel="profile" href="https://gmpg.org/xfn/11">
 
 	<?php wp_head(); ?>
 </head>
 
 <body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
 <div id="page" class="site">
 	<a class="skip-link screen-reader-text" href="#content"><?php esc_html_e( 'Skip to content', 'memex' ); ?></a>
 
 	<?php
 
-	// This Header is displayed only on the front page
+	// This Header is displayed only on the front page.
 
 	if ( is_front_page() && is_home() ) {
 
@@ -36,7 +37,7 @@
 		</header><!-- #masthead -->
 		<?php
 
-	} else if ( ! is_singular() ) {
+	} elseif ( ! is_singular() ) {
 
 		// Show some navigation back to front page.
 		// In some cases, this navigation will be contextual, may lead back to some

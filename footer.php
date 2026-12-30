@@ -13,7 +13,7 @@
 
 	</div><!-- #content -->
 	
-	<nav id="site-navigation" class="main-navigation" role="navigation">
+	<nav id="site-navigation" class="main-navigation" aria-label="<?php esc_attr_e( 'Primary', 'memex' ); ?>">
 			<?php wp_nav_menu( array( 'theme_location' => 'primary' ) ); ?>
 	</nav><!-- #site-navigation -->
 
