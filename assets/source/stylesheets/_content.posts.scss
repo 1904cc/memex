@@ -140,6 +140,16 @@
 	font-weight: bold;
 }
 
+.entry-footer .search-form {
+	margin-top: 2em;
+}
+
+@media screen and (min-width: $small-value) {
+	.single .entry-footer .search-form {
+		justify-content: flex-end;
+	}
+}
+
 /*--------------------------------------------------------------
 ## Search Results
 --------------------------------------------------------------*/

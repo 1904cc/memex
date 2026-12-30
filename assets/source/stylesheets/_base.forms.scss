@@ -1,3 +1,5 @@
+@use "config.variables" as *;
+
 /*--------------------------------------------------------------
 # Forms
 --------------------------------------------------------------*/
@@ -82,3 +84,43 @@ textarea {
   width: 100%;
 }
 
+/* Main buttons: comment form and search form */
+
+.comment-form input[type="submit"],
+.search-form .search-submit {
+  background: $color__primary;
+  border-color: $color__primary;
+  color: #fff;
+  font-family: 'PropCourierSans', sans-serif; /* Same as headings. */
+  font-size: 1rem;
+  font-weight: bold;
+  padding: 0.75em 1.25em;
+}
+
+.comment-form input[type="submit"]:hover,
+.comment-form input[type="submit"]:focus,
+.search-form .search-submit:hover,
+.search-form .search-submit:focus {
+  background: $color__link-hover;
+  border-color: $color__link-hover;
+}
+
+/* Search form: field and button have the same height */
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
+.search-form label {
+  display: flex;
+  flex: 0 1 12em;
+  min-width: 0;
+}
+
+.search-form .search-field {
+  min-width: 0;
+  padding: 0.5em 0.75em;
+  width: 100%;
+}

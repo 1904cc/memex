@@ -232,19 +232,3 @@ WordPress adds the classes "even" and "odd" in the order of display.
 .comment-form .comment-form-cookies-consent label {
   margin: 0;
 }
-
-.comment-form input[type="submit"] {
-  background: $color__primary;
-  border-color: $color__primary;
-  color: #fff;
-  font-family: 'PropCourierSans', sans-serif; /* Same as headings. */
-  font-size: 1rem;
-  font-weight: bold;
-  padding: 0.75em 1.25em;
-}
-
-.comment-form input[type="submit"]:hover,
-.comment-form input[type="submit"]:focus {
-  background: $color__link-hover;
-  border-color: $color__link-hover;
-}
