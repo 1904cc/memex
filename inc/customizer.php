@@ -1,36 +1,30 @@
 <?php
 /**
- * memex Theme Customizer
+ * Memex Theme Customizer
  *
  * @package memex
  */
 
 /**
- * Add postMessage support for site title and description for the Theme Customizer.
+ * Refresh the site title in the Customizer preview without reloading the page.
  *
  * @param WP_Customize_Manager $wp_customize Theme Customizer object.
  */
 function memex_customize_register( $wp_customize ) {
-	$wp_customize->get_setting( 'blogname' )->transport         = 'postMessage';
-	$wp_customize->get_setting( 'blogdescription' )->transport  = 'postMessage';
-	$wp_customize->get_setting( 'header_textcolor' )->transport = 'postMessage';
-
-	if ( isset( $wp_customize->selective_refresh ) ) {
-		$wp_customize->selective_refresh->add_partial(
-			'blogname',
-			array(
-				'selector'        => '.site-title a',
-				'render_callback' => 'memex_customize_partial_blogname',
-			)
-		);
-		$wp_customize->selective_refresh->add_partial(
-			'blogdescription',
-			array(
-				'selector'        => '.site-description',
-				'render_callback' => 'memex_customize_partial_blogdescription',
-			)
-		);
+	if ( ! isset( $wp_customize->selective_refresh ) ) {
+		return;
 	}
+
+	$wp_customize->get_setting( 'blogname' )->transport = 'postMessage';
+
+	// The title is only displayed on the front page. Elsewhere, .site-title is the backlink icon.
+	$wp_customize->selective_refresh->add_partial(
+		'blogname',
+		array(
+			'selector'        => '.site-title-frontpage',
+			'render_callback' => 'memex_customize_partial_blogname',
+		)
+	);
 }
 add_action( 'customize_register', 'memex_customize_register' );
 
@@ -42,20 +36,3 @@ add_action( 'customize_register', 'memex_customize_register' );
 function memex_customize_partial_blogname() {
 	bloginfo( 'name' );
 }
-
-/**
- * Render the site tagline for the selective refresh partial.
- *
- * @return void
- */
-function memex_customize_partial_blogdescription() {
-	bloginfo( 'description' );
-}
-
-/**
- * Binds JS handlers to make Theme Customizer preview reload changes asynchronously.
- */
-// function memex_customize_preview_js() {
-// wp_enqueue_script( 'memex-customizer', get_template_directory_uri() . '/js/customizer.js', array( 'customize-preview' ), '20151215', true );
-// }
-// add_action( 'customize_preview_init', 'memex_customize_preview_js' );

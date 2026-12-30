@@ -53,7 +53,7 @@ if ( ! function_exists( 'memex_header_style' ) ) :
 
 		// If we get this far, we have custom styles. Let's do this.
 		?>
-		<style type="text/css">
+		<style>
 		<?php
 		// Has the text been hidden?
 		if ( ! display_header_text() ) :
@@ -68,6 +68,7 @@ if ( ! function_exists( 'memex_header_style' ) ) :
 			else :
 				?>
 			.site-title a,
+			.site-title-frontpage,
 			.site-description {
 				color: #<?php echo esc_attr( $header_text_color ); ?>;
 			}
