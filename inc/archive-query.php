@@ -35,10 +35,12 @@ function memex_archive_query( $current_year ) {
 
 	/*
 	 * First query: posts published this year, WITHOUT event date.
+	 * The result is cached for all visitors: never include private posts.
 	 */
 	$args = array(
 		'posts_per_page' => -1,
 		'post_type'      => 'any',
+		'post_status'    => 'publish',
 		'no_found_rows'  => true,
 		'year'           => $current_year,
 	);
@@ -62,6 +64,7 @@ function memex_archive_query( $current_year ) {
 				array(
 					'posts_per_page' => -1,
 					'post_type'      => 'any',
+					'post_status'    => 'publish',
 					'no_found_rows'  => true,
 					'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
 						'relation' => 'AND',
@@ -111,6 +114,7 @@ function memex_cat_query( $category_id ) {
 		$news_array = memex_query_news(
 			array(
 				'posts_per_page' => -1,
+				'post_status'    => 'publish',
 				'no_found_rows'  => true,
 				'cat'            => $category_id,
 			)
