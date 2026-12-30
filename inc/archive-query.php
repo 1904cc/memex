@@ -19,7 +19,7 @@
 function memex_archive_query( $current_year ) {
 
 	$current_year = (int) $current_year;
-	$transient    = 'memex_agenda_' . $current_year;
+	$transient    = memex_news_transient( 'memex_agenda_' . $current_year );
 
 	if ( is_user_logged_in() ) {
 		delete_transient( $transient );
@@ -101,7 +101,7 @@ function memex_archive_query( $current_year ) {
  */
 function memex_cat_query( $category_id ) {
 
-	$transient = 'memex_cat_' . $category_id;
+	$transient = memex_news_transient( 'memex_cat_' . $category_id );
 
 	if ( is_user_logged_in() ) {
 		delete_transient( $transient );
@@ -126,6 +126,20 @@ function memex_cat_query( $category_id ) {
 	}
 
 	return $news_array;
+}
+
+/**
+ * Get the name of a transient for a list of items.
+ *
+ * Lists differ depending on whether the MEM plugin is active, so they are
+ * cached separately. Otherwise, activating MEM would have no visible effect
+ * until the cache expires.
+ *
+ * @param string $name Base name.
+ * @return string
+ */
+function memex_news_transient( $name ) {
+	return function_exists( 'mem_date_processing' ) ? $name : $name . '_no_mem';
 }
 
 /**
