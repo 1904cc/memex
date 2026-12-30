@@ -77,51 +77,55 @@ function memex_item_list( $memex_item_list, $memex_list_name ) {
 }
 
 /**
- * Output the Event Date with one command.
- * Input:
- * $id = Post ID
- * $open = opening tag : '<div class="date">
- * $close = closing tag : '</div>'
- * $link = true or false
+ * Get the event date of a post.
+ *
+ * Event dates are managed by the Minimalistic Event Manager (MEM) plugin.
+ *
+ * @link https://github.com/ms-studio/minimalistic-event-manager
+ *
+ * @param int $id Post ID.
+ * @return array|false Date information from mem_date_processing(),
+ *                     or false if MEM is inactive or the post has no event date.
  */
-function memex_date( $id, $open, $close, $link ) {
+function memex_get_event_date( $id ) {
 
-	if ( function_exists( 'mem_date_processing' ) ) {
-
-		$mem_date = mem_date_processing(
-			get_post_meta( $id, '_mem_start_date', true ),
-			get_post_meta( $id, '_mem_end_date', true )
-		);
-
+	if ( ! function_exists( 'mem_date_processing' ) ) {
+		return false;
 	}
 
-	if ( $mem_date['start-iso'] != '' ) {
+	$mem_date = mem_date_processing(
+		get_post_meta( $id, '_mem_start_date', true ),
+		get_post_meta( $id, '_mem_end_date', true )
+	);
 
-		$date = $open;
+	return empty( $mem_date['start-iso'] ) ? false : $mem_date;
+}
 
-		if ( $link == true ) {
-			$date .= '<a href="' . esc_url( home_url( '/' ) ) . $mem_date['date-year'] . '/">';
-		}
+/**
+ * Get the event date as HTML, with one command.
+ *
+ * @param int    $id    Post ID.
+ * @param string $open  Opening tag, e.g. '<div class="date">'.
+ * @param string $close Closing tag, e.g. '</div>'.
+ * @param bool   $link  Whether to link to the archive of that year.
+ * @return string Escaped HTML, empty if there is no event date.
+ */
+function memex_date( $id, $open = '', $close = '', $link = false ) {
 
-		if ( ! empty( $mem_date['date-basic'] ) ) {
+	$mem_date = memex_get_event_date( $id );
 
-			$date .= $mem_date['date-basic'];
-
-			$date .= ' ';
-
-		}
-
-		$date .= $mem_date['date-year'];
-
-		if ( $link == true ) {
-			$date .= '</a>';
-		}
-
-		$date .= $close;
-
-		return $date;
-
+	if ( ! $mem_date ) {
+		return '';
 	}
+
+	// Note: "date-year" may be a range containing markup, e.g. 2012<span class="ndash">–</span>2013.
+	$date = trim( $mem_date['date-basic'] . ' ' . $mem_date['date-year'] );
+
+	if ( $link ) {
+		$date = '<a href="' . esc_url( home_url( '/' . $mem_date['start-year'] . '/' ) ) . '">' . $date . '</a>';
+	}
+
+	return wp_kses_post( $open . $date . $close );
 }
 
 function memex_contextual_backlink() {

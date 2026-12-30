@@ -172,135 +172,95 @@ function memex_news_array_sort( $a, $b ) {
 
 
 /**
- * CREATE NEWS:
- * Create an array of information for the Agenda template
+ * Create an array of information about the current post.
+ *
+ * Uses the event date if there is one, the publication date otherwise.
+ *
+ * @return array
  */
 function memex_create_news() {
 
 	$current_post_id = get_the_ID();
-	$exclude_id[] = $current_post_id;
 
-	 // IMAGES
+	// Images: gallery_init() is an optional function, provided by a child theme or plugin.
+	$img_url_custom = '';
+	$img_url_large  = '';
 
 	if ( function_exists( 'gallery_init' ) ) {
 
 		$img_info = gallery_init( 'medium' );
 
-		if ( empty( $img_info ) ) {
-			$img_url_custom = '';
-			$img_url_large = '';
-		} else { // not empty!
+		if ( ! empty( $img_info ) ) {
 			$img_url_custom = $img_info[0]['url-custom'];
-			$img_url_large = $img_info[0]['url-large'];
+			$img_url_large  = $img_info[0]['url-large'];
 		}
 	}
 
-	 // CONTENT
-
-	 // used to be : "content" => get_the_content(),
-
-	$memex_content = apply_filters(
+	// Content.
+	$memex_content = apply_filters( // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- core filter.
 		'the_content',
 		get_the_content(
 			sprintf(
-				__( 'Continue reading %s', 'twentyfifteen' ),
+				/* translators: %s: post title. */
+				__( 'Continue reading %s', 'memex' ),
 				the_title( '<span class="screen-reader-text">', '</span>', false )
 			)
 		)
 	);
 
-	 // Remove hyperlinks, to avoid nested hyperlinks.
-
+	// Remove hyperlinks, to avoid nested hyperlinks.
 	if ( function_exists( 'memex_disable_hyperlinks' ) ) {
-
 		$memex_content = memex_disable_hyperlinks( $memex_content );
-
 	}
 
-	 // DATE
+	// Date: event date or publication date?
+	$mem_date = memex_get_event_date( $current_post_id );
 
-	if ( function_exists( 'mem_date_processing' ) ) {
+	if ( $mem_date ) {
 
-		$mem_date = mem_date_processing(
-			get_post_meta( $current_post_id, '_mem_start_date', true ),
-			get_post_meta( $current_post_id, '_mem_end_date', true )
+		$dates = array(
+			'date-string'     => $mem_date['date'],
+			'date-short'      => $mem_date['date-short'],
+			'date-num'        => $mem_date['date-num'],
+			'date-year'       => $mem_date['start-year'],
+			'start-date-iso'  => $mem_date['start-iso'], // 2013-03-11T06:35.
+			'end-date-iso'    => $mem_date['end-iso'],
+			'start-date-unix' => $mem_date['start-unix'],
+			'end-date-unix'   => $mem_date['end-unix'],
 		);
-
-	}
-
-	 /*
-	  * Prepare date values.
-	  * Event date or publication date?
-	 */
-
-	if ( $mem_date['start-iso'] != '' ) {
-
-		   // case 1: use MEM date
-
-		   // $date_start_raw = get_post_meta($current_post_id, '_mem_start_date', true);
-
-		   $date_string = $mem_date['date'];
-		   $date_short = $mem_date['date-short'];
-		   $date_num = $mem_date['date-num'];
-		   $date_year = $mem_date['start-year'];
-
-		   $start_date_iso = $mem_date['start-iso'];  // 2013-03-11T06:35
-		   $end_date_iso = $mem_date['end-iso'];
-		   $unix_start = $mem_date['start-unix'];
-		   $unix_end = $mem_date['end-unix'];
-		   $has_event_date = true;
 
 	} else {
 
-		// case 2: no MEM date defined - use POST DATE
+		$start_date_iso = get_the_date( 'Y-m-d\\TH:i' );
+		$unix_start     = strtotime( $start_date_iso );
 
-		 $date_string = get_the_date( 'l j F Y' ); // Mercredi 5 juin 2013
-		 $date_short = get_the_date( 'F Y' );
-		 $date_num = get_the_date( 'd.m.Y' );
-		 $date_year = get_the_date( 'Y' );
-
-		 $start_date_iso = get_the_date( 'Y-m-d\TH:i' );  // 2013-03-11T06:35
-		 $end_date_iso = $start_date_iso;
-		 $unix_start = strtotime( $start_date_iso );
-		 $unix_end = $unix_start;
-		 $has_event_date = false;
-
+		$dates = array(
+			'date-string'     => get_the_date( 'l j F Y' ), // Mercredi 5 juin 2013.
+			'date-short'      => get_the_date( 'F Y' ),
+			'date-num'        => get_the_date( 'd.m.Y' ),
+			'date-year'       => get_the_date( 'Y' ),
+			'start-date-iso'  => $start_date_iso,
+			'end-date-iso'    => $start_date_iso,
+			'start-date-unix' => $unix_start,
+			'end-date-unix'   => $unix_start,
+		);
 	}
 
-	 $archive_array = array(
-		 'id' => $current_post_id,
-		 'class' => get_post_class( '', $current_post_id ),
-		 'permalink' => get_permalink(), // NOTE: may return in form of /?p=191
-		 'slug' => get_post_field( 'post_name', $current_post_id ),
-		 'title' => get_the_title(),
-		 'content' => $memex_content,
-
-		 // IMAGES
-		 'url-custom' => $img_url_custom,
-		 'url-large' => $img_url_large,
-
-		 // DATES
-		 'date-string' => $date_string,
-		 'date-short' => $date_short,
-		 'date-num' => $date_num,
-		 'date-year' => $date_year,
-		 'date-pub' => get_the_date( 'l j F Y' ),
-		 'start-date-iso' => $start_date_iso,
-		 'end-date-iso' => $end_date_iso,
-		 'start-date-unix' => $unix_start,
-		 'end-date-unix' => $unix_end,
-		 'has-event' => $has_event_date,
-
-		 // DEBUG
-		 // "date-start-raw" => $date_start_raw,
-
-	 );
-
-	 // echo '<pre>';
-	 // var_dump($archive_array);
-	 // echo '</pre>';
-
-	  return $archive_array;
+	return array_merge(
+		array(
+			'id'         => $current_post_id,
+			'class'      => get_post_class( '', $current_post_id ),
+			'permalink'  => get_permalink(), // For scheduled posts, this has the form /?p=191.
+			'slug'       => get_post_field( 'post_name', $current_post_id ),
+			'title'      => get_the_title(),
+			'content'    => $memex_content,
+			'url-custom' => $img_url_custom,
+			'url-large'  => $img_url_large,
+			'date-pub'   => get_the_date( 'l j F Y' ),
+			'has-event'  => (bool) $mem_date,
+		),
+		$dates
+	);
 }
 
 
