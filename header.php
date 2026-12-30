@@ -24,28 +24,28 @@
 <div id="page" class="site">
 	<a class="skip-link screen-reader-text" href="#content"><?php esc_html_e( 'Skip to content', 'memex' ); ?></a>
 
-	<?php 
-	
+	<?php
+
 	// This Header is displayed only on the front page
-	
+
 	if ( is_front_page() && is_home() ) {
-		
+
 		?>
 		<header id="masthead" class="site-header">
 			<h1 class="site-title site-title-frontpage"><?php bloginfo( 'name' ); ?></h1>
 		</header><!-- #masthead -->
 		<?php
-	
-	} else if ( !is_singular() ) {
-	
-	// Show some navigation back to front page.
-	// In some cases, this navigation will be contextual, may lead back to some 
-	// previous "global page", such as : Timeline, Artefacts, Operator.
-	
-	memex_show_backlink();
-	
+
+	} else if ( ! is_singular() ) {
+
+		// Show some navigation back to front page.
+		// In some cases, this navigation will be contextual, may lead back to some
+		// previous "global page", such as : Timeline, Artefacts, Operator.
+
+		memex_show_backlink();
+
 	}
-	
-	 ?>
+
+	?>
 
 	<div id="content" class="site-content">

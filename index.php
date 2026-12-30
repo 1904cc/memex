@@ -20,14 +20,15 @@ get_header(); ?>
 		<?php
 		if ( have_posts() ) :
 
-			if ( is_home() && ! is_front_page() ) : ?>
+			if ( is_home() && ! is_front_page() ) :
+				?>
 				<header>
 					<h1 class="page-title screen-reader-text"><?php single_post_title(); ?></h1>
 				</header>
 
-			<?php
+				<?php
 			endif;
-			
+
 			?>
 			
 			<div id="grid" class="grid">
@@ -35,33 +36,35 @@ get_header(); ?>
 			<?php
 
 			/* Start the Loop */
-			while ( have_posts() ) : the_post();
+			while ( have_posts() ) :
+				the_post();
 
 				/*
 				 * Include the Post-Format-specific template for the content.
 				 */
-//				get_template_part( 'template-parts/archive', get_post_format() );
-				
+				// get_template_part( 'template-parts/archive', get_post_format() );
+
 				$item = memex_create_news();
 				echo memex_echo_news( $item, 'archive' );
 
 			endwhile;
-			
+
 			?>
 			
 			</div><!-- #grid -->
 			
 			<?php
-			
+
 			the_posts_navigation();
-			
+
 			get_search_form();
 
 		else :
 
 			get_template_part( 'template-parts/content', 'none' );
 
-		endif; ?>
+		endif;
+		?>
 
 		</main><!-- #main -->
 	</div><!-- #primary -->

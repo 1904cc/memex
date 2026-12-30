@@ -2,7 +2,7 @@
 /**
  * The template for displaying 404 pages (not found)
  *
- * @link https://codex.wordpress.org/Creating_an_Error_404_Page
+ * @link https://developer.wordpress.org/themes/classic-themes/functionality/404-pages/
  *
  * @package memex
  */
@@ -30,14 +30,16 @@ get_header(); ?>
 						<h2 class="widget-title"><?php esc_html_e( 'Most Used Categories', 'memex' ); ?></h2>
 						<ul>
 						<?php
-							wp_list_categories( array(
-								'orderby'    => 'count',
-								'order'      => 'DESC',
-								'show_count' => 1,
-								'title_li'   => '',
-								'number'     => 10,
-							) );
-						?>
+							wp_list_categories(
+								array(
+									'orderby'    => 'count',
+									'order'      => 'DESC',
+									'show_count' => 1,
+									'title_li'   => '',
+									'number'     => 10,
+								)
+							);
+							?>
 						</ul>
 					</div><!-- .widget -->
 

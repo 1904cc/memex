@@ -17,7 +17,8 @@ if ( ! function_exists( 'memex_posted_on' ) ) :
 			$time_string = '<time class="entry-date published" datetime="%1$s">%2$s</time><time class="updated" datetime="%3$s">%4$s</time>';
 		}
 
-		$time_string = sprintf( $time_string,
+		$time_string = sprintf(
+			$time_string,
 			esc_attr( get_the_date( 'c' ) ),
 			esc_html( get_the_date() ),
 			esc_attr( get_the_modified_date( 'c' ) ),
@@ -37,7 +38,6 @@ if ( ! function_exists( 'memex_posted_on' ) ) :
 		);
 
 		echo '<span class="posted-on">' . $posted_on . '</span><span class="byline"> ' . $byline . '</span>'; // WPCS: XSS OK.
-
 	}
 endif;
 
@@ -46,68 +46,70 @@ if ( ! function_exists( 'memex_entry_footer' ) ) :
 	 * Prints HTML with meta information for the categories, tags and comments.
 	 */
 	function memex_entry_footer() {
-	
+
 		// Hide category and tag text for pages.
 		// if ( 'post' === get_post_type() ) {
-			
+
 			/* translators: used between list items, there is a space after the comma */
 			$categories_list = get_the_category_list( esc_html__( ', ', 'memex' ) );
-			
+
 			// Retrieve category list in either HTML list or custom format. Generally used for quick, delimited (eg: comma-separated) lists of categories, as part of a post's entry meta. For a more powerful, list-based function, see wp_list_categories().
-			
+
 			$terms = get_the_terms( get_the_ID(), 'category' );
-			
-//			echo '<pre>';
-//			var_dump($terms);
-//			echo '</pre>';
-			
-			if ( ! empty( $terms ) ) {
-			
-				foreach ( $terms as $term ) {
-				
-	        echo '<h3>'.__( 'Category' ).': <a href="';
-	        echo esc_url( get_term_link( $term->slug, 'category' ) );
-	        echo '">'.$term->name.'</a></h3>';
-	        
-	        // Other items in Category
-	        	        
-	        $categories_query = new WP_Query( array(
-	        	'posts_per_page' => 4, // was 5
-	        	'category_name' => $term->slug,
-	        	// exclude the current post:
-	        	'post__not_in' => array( get_the_ID() ),
-	        	'orderby' => 'rand',
-	        	) ); 
-	        	
-	        	if ($categories_query->have_posts()) : 
-	        	
-	        		// echo '<h3>'.$term->name.'</h3>';
-	        		echo '<ul class="footer-list">';
-	        	
-	        	while( $categories_query->have_posts() ) : $categories_query->the_post();
-	        
-	        		echo '<li><a href="'.get_the_permalink().'">'.get_the_title().'</a></li>';
-	        		
-	         endwhile; 
-	         		echo '</ul>';
-	         endif;
-	         wp_reset_postdata();
-				        
-				}
-			
+
+		// echo '<pre>';
+		// var_dump($terms);
+		// echo '</pre>';
+
+		if ( ! empty( $terms ) ) {
+
+			foreach ( $terms as $term ) {
+
+				echo '<h3>' . __( 'Category' ) . ': <a href="';
+				echo esc_url( get_term_link( $term->slug, 'category' ) );
+				echo '">' . $term->name . '</a></h3>';
+
+				// Other items in Category
+
+				$categories_query = new WP_Query(
+					array(
+						'posts_per_page' => 4, // was 5
+						'category_name' => $term->slug,
+						// exclude the current post:
+						'post__not_in' => array( get_the_ID() ),
+						'orderby' => 'rand',
+					)
+				);
+
+				if ( $categories_query->have_posts() ) :
+
+					// echo '<h3>'.$term->name.'</h3>';
+					echo '<ul class="footer-list">';
+
+					while ( $categories_query->have_posts() ) :
+						$categories_query->the_post();
+
+						echo '<li><a href="' . get_the_permalink() . '">' . get_the_title() . '</a></li>';
+
+				 endwhile;
+					echo '</ul>';
+			 endif;
+				wp_reset_postdata();
+
 			}
-			
+		}
+
 			/* translators: used between list items, there is a space after the comma */
 			$tags_list = get_the_tag_list( '', esc_html_x( ', ', 'list item separator', 'memex' ) );
-			if ( $tags_list ) {
-				/* translators: 1: list of tags. */
-				echo '<span class="tags-links">';
-				echo __( 'Tag' ).': ';
-				echo $tags_list;
-				echo '</span>';
-				// printf( '<span class="tags-links">' . esc_html__( 'Keyword: %1$s', 'memex' ) . '</span>', $tags_list ); // WPCS: XSS OK.
-			}
-			
+		if ( $tags_list ) {
+			/* translators: 1: list of tags. */
+			echo '<span class="tags-links">';
+			echo __( 'Tag' ) . ': ';
+			echo $tags_list;
+			echo '</span>';
+			// printf( '<span class="tags-links">' . esc_html__( 'Keyword: %1$s', 'memex' ) . '</span>', $tags_list ); // WPCS: XSS OK.
+		}
+
 		// }
 
 		if ( ! is_single() && ! post_password_required() && ( comments_open() || get_comments_number() ) ) {
@@ -128,42 +130,46 @@ if ( ! function_exists( 'memex_entry_footer' ) ) :
 			);
 			echo '</span>';
 		}
-
-		
 	}
 endif;
 
 if ( ! function_exists( 'memex_post_thumbnail' ) ) :
-/**
- * Displays an optional post thumbnail.
- *
- * Wraps the post thumbnail in an anchor element on index views, or a div
- * element when on single views.
- */
-function memex_post_thumbnail() {
-	if ( post_password_required() || is_attachment() || ! has_post_thumbnail() ) {
-		return;
-	}
+	/**
+	 * Displays an optional post thumbnail.
+	 *
+	 * Wraps the post thumbnail in an anchor element on index views, or a div
+	 * element when on single views.
+	 */
+	function memex_post_thumbnail() {
+		if ( post_password_required() || is_attachment() || ! has_post_thumbnail() ) {
+			return;
+		}
 
-	if ( is_singular() ) :
-	?>
+		if ( is_singular() ) :
+			?>
 
 	<div class="post-thumbnail">
-		<?php the_post_thumbnail(); ?>
+			<?php the_post_thumbnail(); ?>
 	</div>
 
 	<?php else : ?>
 
 	<a class="post-thumbnail" href="<?php the_permalink(); ?>" aria-hidden="true">
 		<?php
-			the_post_thumbnail( 'post-thumbnail', array(
-				'alt' => the_title_attribute( array(
-					'echo' => false,
-				) ),
-			) );
+			the_post_thumbnail(
+				'post-thumbnail',
+				array(
+					'alt' => the_title_attribute(
+						array(
+							'echo' => false,
+						)
+					),
+				)
+			);
 		?>
 	</a>
 
-	<?php endif; // End is_singular().
-}
+		<?php
+	endif; // End is_singular().
+	}
 endif;

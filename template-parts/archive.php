@@ -6,39 +6,39 @@
  *
  * @package memex
  */
- 
+
 
 ?>
 
-<article id="post-<?php the_ID(); ?>" <?php post_class('item'); ?>>
+<article id="post-<?php the_ID(); ?>" <?php post_class( 'item' ); ?>>
 	<header class="entry-header">
 		<?php
 		if ( is_singular() ) :
-		
+
 			the_title( '<h1 class="entry-title">', '</h1>' );
-		
+
 		else :
-			
+
 			echo '<a href="' . esc_url( get_permalink() ) . '" rel="bookmark">';
-			
+
 				echo '<span class="entry-title">';
-				
+
 					the_title();
-		
-			      echo memex_date( 
-			      	get_the_ID(), 
-			      	' (', 
-			      	')',
-			      	false 
-			      );
-			      					
+
+				echo memex_date(
+					get_the_ID(),
+					' (',
+					')',
+					false
+				);
+
 					// Check categories. In: ...
-				
+
 				// close title tag:
 				echo '</span>';
-			
+
 			echo '</a>';
-		
+
 		endif;
 
 		?>
