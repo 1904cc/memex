@@ -37,7 +37,7 @@
 }
 
 .main-navigation ul ul li:hover > ul,
-.main-navigation ul ul li.focus > ul {
+.main-navigation ul ul li:focus-within > ul {
   left: 100%;
 }
 
@@ -46,7 +46,7 @@
 }
 
 .main-navigation ul li:hover > ul,
-.main-navigation ul li.focus > ul {
+.main-navigation ul li:focus-within > ul {
   left: auto;
 }
 
@@ -138,7 +138,8 @@
 	Note: min-height (20vh) is defined in _content.layout.scss!
 	*/
 
-  .main-navigation .menu-item {
+  .main-navigation .menu-item,
+  .main-navigation .page_item {
     flex-grow: 1;
     text-align: center;
   }
