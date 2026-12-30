@@ -7,7 +7,6 @@
  * @package memex
  */
 
-
 ?>
 
 <article id="post-<?php the_ID(); ?>" <?php post_class( 'item' ); ?>>
@@ -25,6 +24,7 @@
 
 					the_title();
 
+			      // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in memex_date().
 				echo memex_date(
 					get_the_ID(),
 					' (',
@@ -32,9 +32,7 @@
 					false
 				);
 
-					// Check categories. In: ...
-
-				// close title tag:
+				// Close title tag.
 				echo '</span>';
 
 			echo '</a>';

@@ -32,20 +32,19 @@ function memex_pingback_header() {
 add_action( 'wp_head', 'memex_pingback_header' );
 
 /**
- * Output a list of items
- * Input:
- * - posts
- * - a title
+ * Output a list of items.
  *
- * Note: output markup should be identical to :
- * template-parts/archive.php
+ * Note: output markup should be identical to template-parts/archive.php.
+ *
+ * @param WP_Query $memex_item_list Query for the items.
+ * @param string   $memex_list_name Title of the list.
  */
 function memex_item_list( $memex_item_list, $memex_list_name ) {
 
 	if ( $memex_item_list->have_posts() ) : ?>
 	
 	<div class="bloc-item-list">
-	<h2><?php echo $memex_list_name; ?></h2>
+	<h2><?php echo wp_kses_post( $memex_list_name ); ?></h2>
 			<ul class="ul-horiz-img grid">
 				
 		<?php
@@ -55,17 +54,9 @@ function memex_item_list( $memex_item_list, $memex_list_name ) {
 				<li class="post item">
 					<a href="<?php the_permalink(); ?>">
 						<h3 class="entry-title"><?php the_title(); ?></h3>
-							<?php
-
-							// echo memex_date( get_the_ID(),
-							// ' (', // opening tag
-							// ')' // closing tag
-							// );
-
-							?>
 					</a>
 				</li>
-			<?php
+			  <?php
 	  endwhile;
 		?>
 	</ul>

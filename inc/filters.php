@@ -9,13 +9,11 @@
  * Filters the archive title. Note that we need this additional filter because core WP does
  * things like add "Archives:" in front of the archive title.
  *
- * @since  1.0.0
- * @access public
- * @param  string  $title
+ * @since 1.0.0
+ *
+ * @param string $title Archive title.
  * @return string
  */
-
-
 add_filter(
 	'get_the_archive_title',
 	function ( $title ) {
@@ -30,7 +28,7 @@ add_filter(
 
 		} elseif ( is_author() ) {
 
-			$title = '<span class="vcard">' . get_the_author() . '</span>';
+			$title = '<span class="vcard">' . esc_html( get_the_author() ) . '</span>';
 
 		}
 

@@ -39,13 +39,7 @@ get_header(); ?>
 			while ( have_posts() ) :
 				the_post();
 
-				/*
-				 * Include the Post-Format-specific template for the content.
-				 */
-				// get_template_part( 'template-parts/archive', get_post_format() );
-
-				$item = memex_create_news();
-				echo memex_echo_news( $item, 'archive' );
+				memex_echo_news( memex_create_news(), 'archive' );
 
 			endwhile;
 

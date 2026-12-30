@@ -1,6 +1,8 @@
 <?php
 /**
  * Template Name: Navigation
+ *
+ * @package memex
  */
 
 get_header(); ?>
@@ -23,65 +25,12 @@ get_header(); ?>
 						the_content();
 
 					?>
-											<h2><?php _e( 'Categories' ); ?></h2>
-				
-						
-						<?php
-						// Show all Categories and Tags
+											<?php // "Categories" and "Tags" deliberately use the translations of WordPress itself. ?>
+						<h2><?php esc_html_e( 'Categories' ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain ?></h2>
+						<?php memex_term_links( get_categories() ); ?>
 
-						$cats = get_categories();
-						$html = '';
-						$counter = 1;
-
-						foreach ( $cats as $cat ) {
-
-							$cat_link = get_category_link( $cat->term_id );
-
-							$html .= "<a href='{$cat_link}' title='{$cat->name} Tag' class='{$cat->slug}'>";
-							$html .= "{$cat->name}</a>";
-
-							if ( $counter === count( $cats ) ) {
-
-							} else {
-								$html .= ', ';
-							}
-
-							$counter++;
-						}
-						echo $html;
-
-						?>
-						<h2><?php _e( 'Tags' ); ?></h2>
-						<?php
-
-						// Produce a list of all existing Tags
-
-						$tags = get_tags();
-
-						$html = '';
-
-						$counter = 1;
-
-						foreach ( $tags as $tag ) {
-
-							$tag_link = get_tag_link( $tag->term_id );
-
-							$html .= "<a href='{$tag_link}' title='{$tag->name} Tag' class='{$tag->slug}'>";
-							$html .= "{$tag->name}</a>";
-
-							if ( $counter === count( $tags ) ) {
-								// echo 'LAST';
-
-							} else {
-								$html .= ', ';
-							}
-
-							$counter++;
-
-						}
-
-						echo $html;
-						?>
+						<h2><?php esc_html_e( 'Tags' ); // phpcs:ignore WordPress.WP.I18n.MissingArgDomain ?></h2>
+						<?php memex_term_links( get_tags() ); ?>
 
 				</div><!-- .entry-content -->
 			

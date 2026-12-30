@@ -266,72 +266,48 @@ function memex_create_news() {
 	);
 }
 
-
-
+/**
+ * Display an item as part of a grid.
+ *
+ * @param array  $item    Item created by memex_create_news().
+ * @param string $context Where the item is displayed, e.g. 'archive' or 'sub-page'.
+ */
 function memex_echo_news( $item, $context ) {
 
-				$item_header_class = '';
+	$item_class  = implode( ' ', $item['class'] );
+	$item_class .= empty( $item['url-custom'] ) ? ' no-img' : ' has-img';
 
-				$item_header_class = join( ' ', $item['class'] );
-
-	if ( empty( $item['url-custom'] ) ) {
-		$item_header_class .= ' no-img';
+	// The permalink of scheduled posts (future date) is not a pretty one: build it from the slug.
+	if ( 'sub-page' !== $context && 'future' === get_post_status( $item['id'] ) ) {
+		$news_url = home_url( '/' . $item['slug'] . '/' );
 	} else {
-		$item_header_class .= ' has-img';
-	}
-
-				echo '<article class="news-item item ' . $item_header_class . '">';
-
-					// Note: $item["permalink"]; ne fonctionne pas bien pour les articles planifiés (date future)
-
-	if ( $context == 'sub-page' ) {
-
 		$news_url = $item['permalink'];
-
-	} else {
-
-		$news_url = get_home_url() . '/' . $item['slug'] . '/';
-
 	}
-
-				echo '<header class="entry-header">';
-
-				echo '<a class="news-item-link entry-header" href="' . $news_url . '">';
-
-				echo '<h2 class="entry-title">';
-
-				echo $item['title'];
-
-				echo '';
-
-	// if ( $context != 'archive' ) {
-
-						// Inutile d'afficher les dates sur les archives par année? En fait, si! C'est seulement inutile si on n'a que l'année!
-
-	if ( $item['has-event'] == true ) {
-
-		echo '<span class="event-date">';
-		echo $item['date-num'];
-		echo '</span>';
-
-	} // end testing for Pub-Date
-
-	// }
-
 	?>
-					 </h2>
-					 </a><!-- news-item-title -->
-				 </header><!-- .entry-header -->
-			 </article><!-- news-item -->
- 
+	<article class="news-item item <?php echo esc_attr( $item_class ); ?>">
+		<header class="entry-header">
+			<a class="news-item-link entry-header" href="<?php echo esc_url( $news_url ); ?>">
+				<h2 class="entry-title">
+					<?php
+					echo wp_kses_post( $item['title'] );
+
+					if ( $item['has-event'] ) {
+						echo '<span class="event-date">' . wp_kses_post( $item['date-num'] ) . '</span>';
+					}
+					?>
+				</h2>
+			</a>
+		</header><!-- .entry-header -->
+	</article><!-- .news-item -->
 	<?php
 }
 
-
+/**
+ * Replace the "more" link of posts with a simple text, as the whole grid item is a link.
+ *
+ * @return string
+ */
 function memex_read_more_link() {
-	return '<div class="read-more">Lire la suite</div>';
-	// return '';
+	return '<div class="read-more">' . esc_html__( 'Read more', 'memex' ) . '</div>';
 }
 add_filter( 'the_content_more_link', 'memex_read_more_link' );
-
-

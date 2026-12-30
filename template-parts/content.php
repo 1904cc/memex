@@ -1,7 +1,7 @@
 <?php
 /**
  * Template part for displaying posts
-
+ *
  * Used in:
  * - single.php
  *
@@ -29,11 +29,12 @@
 			the_title( '<h2 class="entry-title"><a href="' . esc_url( get_permalink() ) . '" rel="bookmark">', '</a></h2>' );
 		endif;
 
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in memex_date().
 		echo memex_date(
 			get_the_ID(),
-			'<div class="date">', // opening tag
-			'</div>', // closing tag,
-			true // link
+			'<div class="date">',
+			'</div>',
+			true
 		);
 
 		?>
@@ -69,7 +70,7 @@
 	<footer class="entry-footer">
 		<?php
 
-		// Show related things
+		// Show related things.
 
 		get_template_part( 'template-parts/related', get_post_type() );
 
