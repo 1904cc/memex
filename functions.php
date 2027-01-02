@@ -199,3 +199,19 @@ require get_template_directory() . '/inc/archive-query.php';
 if ( defined( 'JETPACK__VERSION' ) ) {
 	require get_template_directory() . '/inc/jetpack.php';
 }
+
+add_shortcode( 'mem_events', function ( $atts ) {
+	$atts = shortcode_atts(
+		array(
+			'title'      => 'Agenda',
+			'number'     => 5,
+			'age'        => 7,
+			'post_types' => 'post',
+			'show_date'  => 1,
+		),
+		$atts
+	);
+	ob_start();
+	the_widget( 'mem_event_list', $atts );
+	return ob_get_clean();
+} );
